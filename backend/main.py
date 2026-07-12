@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import habits, habit_logs
+from routers import habits, habit_logs, ai_coach
 
 app = FastAPI()
 
@@ -14,6 +14,7 @@ app.add_middleware(
 
 app.include_router(habits.router)
 app.include_router(habit_logs.router)
+app.include_router(ai_coach.router)
 
 
 @app.get("/")
