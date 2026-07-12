@@ -6,8 +6,11 @@ export default function DashboardContent() {
     const [logs, setLogs] = useState([]);
     const [newHabitName, setNewHabitName] = useState("");
     const [newHabitCategory, setNewHabitCategory] = useState("");
+    const [editingId, setEditingId] = useState(null);
+    const [editName, setEditName] = useState("");
+    const [editCategory, setEditCategory] = useState("");
 
-    const today = new Date().toISOString().split("T")[0]; // e.g. "2026-07-12"
+    const today = new Date().toISOString().split("T")[0];
 
     useEffect(() => {
         fetchHabits();
@@ -17,21 +20,17 @@ export default function DashboardContent() {
     function fetchHabits() {
         fetch("http://127.0.0.1:8000/habits/")
             .then((res) => res.json())
-            .then((data) => setHabits(data))
-            .catch((err) => console.error("Error fetching habits:", err));
+            .then(setHabits);
     }
 
     function fetchLogs() {
         fetch("http://127.0.0.1:8000/habit-logs/")
             .then((res) => res.json())
-            .then((data) => setLogs(data))
-            .catch((err) => console.error("Error fetching logs:", err));
+            .then(setLogs);
     }
 
     function isCompletedToday(habitId) {
-        return logs.some(
-            (log) => log.habit_id === habitId && log.date === today && log.completed
-        );
+        return logs.some((log) => log.habit_id === habitId && log.date === today && log.completed);
     }
 
     function toggleHabit(habitId) {
@@ -40,38 +39,47 @@ export default function DashboardContent() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ habit_id: habitId, date: today, completed }),
-        })
-            .then((res) => res.json())
-            .then(() => fetchLogs())
-            .catch((err) => console.error("Error toggling habit:", err));
+        }).then(() => fetchLogs());
     }
 
     function createHabit(e) {
         e.preventDefault();
         if (!newHabitName.trim()) return;
-
         fetch("http://127.0.0.1:8000/habits/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                user_id: 1,
-                name: newHabitName,
-                category: newHabitCategory || null,
-                target_frequency: "daily",
-            }),
-        })
-            .then((res) => res.json())
-            .then(() => {
-                setNewHabitName("");
-                setNewHabitCategory("");
-                fetchHabits();
-            })
-            .catch((err) => console.error("Error creating habit:", err));
+            body: JSON.stringify({ user_id: 1, name: newHabitName, category: newHabitCategory || null, target_frequency: "daily" }),
+        }).then(() => {
+            setNewHabitName("");
+            setNewHabitCategory("");
+            fetchHabits();
+        });
+    }
+
+    function startEdit(habit) {
+        setEditingId(habit.id);
+        setEditName(habit.name);
+        setEditCategory(habit.category || "");
+    }
+
+    function saveEdit(habitId) {
+        fetch(`http://127.0.0.1:8000/habits/${habitId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: editName, category: editCategory }),
+        }).then(() => {
+            setEditingId(null);
+            fetchHabits();
+        });
+    }
+
+    function deleteHabit(habitId) {
+        fetch(`http://127.0.0.1:8000/habits/${habitId}`, { method: "DELETE" }).then(() => fetchHabits());
     }
 
     return (
         <main className="flex-1 p-6 space-y-6">
-            <div className="bg-[var(--card)] rounded-2xl p-6 shadow-sm">
+            <div className="bg-[var(--card)] rounded-3xl p-6 shadow-sm border border-[var(--border)]">
                 <h1 className="text-2xl font-semibold text-[var(--foreground)]">
                     Good morning, Saumya! 🌼
                 </h1>
@@ -81,52 +89,99 @@ export default function DashboardContent() {
             </div>
 
             <div className="grid grid-cols-4 gap-4">
-                <StatCard label="Streak" value="7 days" />
-                <StatCard label="Weekly Progress" value="85%" />
-                <StatCard label="Focus Hours" value="28h" />
-                <StatCard label="Tasks Done" value="24/30" />
+                <StatCard label="🔥 Streak" value="7 days" />
+                <StatCard label="📈 Weekly Progress" value="85%" />
+                <StatCard label="⏰ Focus Hours" value="28h" />
+                <StatCard label="✅ Tasks Done" value="24/30" />
             </div>
 
-            <div className="bg-[var(--card)] rounded-2xl p-6 shadow-sm">
-                <h2 className="text-lg font-semibold mb-4">Today's Habits</h2>
-                <form onSubmit={createHabit} className="flex gap-2 mb-4">
+            <div className="bg-[var(--card)] rounded-3xl p-6 shadow-sm border border-[var(--border)]">
+                <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                    🌱 Today's Habits
+                </h2>
+
+                <form onSubmit={createHabit} className="flex gap-2 mb-5">
                     <input
                         type="text"
-                        placeholder="New habit name"
+                        placeholder="✨ New habit name"
                         value={newHabitName}
                         onChange={(e) => setNewHabitName(e.target.value)}
-                        className="flex-1 rounded-lg border border-[var(--border)] px-3 py-2 text-sm bg-[var(--background)]"
+                        className="flex-1 rounded-full border border-[var(--border)] px-4 py-2 text-sm bg-[var(--background)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     />
                     <input
                         type="text"
-                        placeholder="Category (optional)"
+                        placeholder="Category"
                         value={newHabitCategory}
                         onChange={(e) => setNewHabitCategory(e.target.value)}
-                        className="w-40 rounded-lg border border-[var(--border)] px-3 py-2 text-sm bg-[var(--background)]"
+                        className="w-36 rounded-full border border-[var(--border)] px-4 py-2 text-sm bg-[var(--background)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
                     />
                     <button
                         type="submit"
-                        className="rounded-lg bg-[var(--primary)] text-white px-4 py-2 text-sm font-medium hover:bg-[var(--bloom-primary-dark)] transition-colors"
+                        className="rounded-full bg-[var(--primary)] text-white px-5 py-2 text-sm font-medium hover:bg-[var(--bloom-primary-dark)] transition-colors shadow-sm"
                     >
                         + Add
                     </button>
                 </form>
+
                 {habits.length === 0 ? (
-                    <p className="text-[var(--muted-foreground)]">No habits yet — add one!</p>
+                    <p className="text-[var(--muted-foreground)] text-center py-6">
+                        No habits yet — plant your first one! 🌱
+                    </p>
                 ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-3">
                         {habits.map((habit) => (
-                            <li key={habit.id} className="flex items-center justify-between border-b border-[var(--border)] pb-2 last:border-0">
-                                <span className="flex items-center gap-2">
-                                    <input
-                                        type="checkbox"
-                                        checked={isCompletedToday(habit.id)}
-                                        onChange={() => toggleHabit(habit.id)}
-                                        className="rounded"
-                                    />
-                                    {habit.name}
-                                </span>
-                                <span className="text-sm text-[var(--muted-foreground)]">{habit.category}</span>
+                            <li
+                                key={habit.id}
+                                className="flex items-center justify-between bg-[var(--background)] rounded-2xl px-4 py-3 border border-[var(--border)] hover:shadow-sm transition-shadow"
+                            >
+                                {editingId === habit.id ? (
+                                    <div className="flex gap-2 flex-1">
+                                        <input
+                                            value={editName}
+                                            onChange={(e) => setEditName(e.target.value)}
+                                            className="flex-1 rounded-full border border-[var(--border)] px-3 py-1 text-sm bg-[var(--card)]"
+                                        />
+                                        <input
+                                            value={editCategory}
+                                            onChange={(e) => setEditCategory(e.target.value)}
+                                            placeholder="Category"
+                                            className="w-32 rounded-full border border-[var(--border)] px-3 py-1 text-sm bg-[var(--card)]"
+                                        />
+                                        <button onClick={() => saveEdit(habit.id)} className="text-xs bg-[var(--primary)] text-white px-3 py-1 rounded-full">
+                                            Save
+                                        </button>
+                                        <button onClick={() => setEditingId(null)} className="text-xs px-3 py-1 rounded-full border border-[var(--border)]">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span className="flex items-center gap-3">
+                                            <input
+                                                type="checkbox"
+                                                checked={isCompletedToday(habit.id)}
+                                                onChange={() => toggleHabit(habit.id)}
+                                                className="w-4 h-4 rounded-full accent-[var(--primary)]"
+                                            />
+                                            <span className={isCompletedToday(habit.id) ? "line-through text-[var(--muted-foreground)]" : ""}>
+                                                {habit.name}
+                                            </span>
+                                            {habit.category && (
+                                                <span className="text-xs bg-[var(--accent)] text-[var(--foreground)] px-2 py-0.5 rounded-full">
+                                                    {habit.category}
+                                                </span>
+                                            )}
+                                        </span>
+                                        <span className="flex gap-2">
+                                            <button onClick={() => startEdit(habit)} className="text-xs px-3 py-1 rounded-full border border-[var(--border)] hover:bg-[var(--accent)] transition-colors">
+                                                ✏️ Edit
+                                            </button>
+                                            <button onClick={() => deleteHabit(habit.id)} className="text-xs px-3 py-1 rounded-full border border-red-200 text-red-400 hover:bg-red-50 transition-colors">
+                                                🗑️ Delete
+                                            </button>
+                                        </span>
+                                    </>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -138,9 +193,9 @@ export default function DashboardContent() {
 
 function StatCard({ label, value }) {
     return (
-        <div className="bg-[var(--card)] rounded-2xl p-4 shadow-sm">
+        <div className="bg-[var(--card)] rounded-2xl p-4 shadow-sm border border-[var(--border)] hover:shadow-md transition-shadow">
             <p className="text-sm text-[var(--muted-foreground)]">{label}</p>
-            <p className="text-xl font-semibold mt-1">{value}</p>
+            <p className="text-xl font-semibold mt-1 text-[var(--foreground)]">{value}</p>
         </div>
     );
 }
