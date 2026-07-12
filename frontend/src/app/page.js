@@ -1,11 +1,11 @@
-import Image from "next/image";
+import Sidebar from "@/components/Sidebar";
+import DashboardContent from "@/components/DashboardContent";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
-      <h1 className="text-3xl font-semibold">
-        Good morning, Saumya! 🌼
-      </h1>
+    <div className="flex min-h-screen bg-[var(--background)]">
+      <Sidebar />
+      <DashboardContent />
     </div>
   );
 }
