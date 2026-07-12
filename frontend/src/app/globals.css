@@ -49,38 +49,41 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #FFFDF7;
+  --foreground: #3D3D3D;
+  --card: #FFFFFF;
+  --card-foreground: #3D3D3D;
+  --popover: #FFFFFF;
+  --popover-foreground: #3D3D3D;
+  --primary: #C4A7E7;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFE29A;
+  --secondary-foreground: #3D3D3D;
+  --muted: #F0E6D6;
+  --muted-foreground: #8A8A8A;
+  --accent: #FFE29A;
+  --accent-foreground: #3D3D3D;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: #F0E6D6;
+  --input: #F0E6D6;
+  --ring: #C4A7E7;
+  --chart-1: #C4A7E7;
+  --chart-2: #FFE29A;
+  --chart-3: #9F7FCB;
+  --chart-4: #F0E6D6;
+  --chart-5: #8A8A8A;
+  --radius: 0.75rem;
+  --sidebar: #FFFDF7;
+  --sidebar-foreground: #3D3D3D;
+  --sidebar-primary: #C4A7E7;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFE29A;
+  --sidebar-accent-foreground: #3D3D3D;
+  --sidebar-border: #F0E6D6;
+  --sidebar-ring: #C4A7E7;
+
+  /* Bloom-specific extras, used directly where needed */
+  --bloom-primary-dark: #9F7FCB;
 }
 
 .dark {
