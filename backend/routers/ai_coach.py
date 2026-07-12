@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from datetime import date
 import requests
 import json
 import re
@@ -16,14 +17,62 @@ def get_db():
     finally:
         db.close()
 
+def save_message(db, sender, message):
+    entry = models.ChatHistory(user_id=1, sender=sender, message=message)
+    db.add(entry)
+    db.commit()
+
+def get_user_context(db):
+    habits = db.query(models.Habit).filter(models.Habit.user_id == 1).all()
+    today = date.today()
+    logs_today = db.query(models.HabitLog).filter(models.HabitLog.date == today).all()
+    completed_ids = {log.habit_id for log in logs_today if log.completed}
+
+    if not habits:
+        return "Saumya has no habits set up yet."
+
+    lines = ["Saumya's habits today:"]
+    for h in habits:
+        status = "✅ done" if h.id in completed_ids else "⏳ not done yet"
+        lines.append(f"- {h.name} ({h.category or 'general'}): {status}")
+
+    return "\n".join(lines)
+
+
+def complete_habit_by_name(db, name):
+    habit = db.query(models.Habit).filter(
+        models.Habit.user_id == 1,
+        models.Habit.name.ilike(f"%{name}%")
+    ).first()
+    if not habit:
+        return None
+    today = date.today()
+    log = db.query(models.HabitLog).filter(
+        models.HabitLog.habit_id == habit.id,
+        models.HabitLog.date == today
+    ).first()
+    if log:
+        log.completed = True
+    else:
+        log = models.HabitLog(habit_id=habit.id, date=today, completed=True)
+        db.add(log)
+    db.commit()
+    return habit.name
+
+
 SYSTEM_PROMPT = """You are Saumya's personal AI coach inside her habit-tracking app "Bloom."
 Your tone is warm, encouraging, and cute — like a supportive friend, not a lecturer.
 Keep every response SHORT — 2 to 4 sentences maximum.
 
+You will be given the user's current habit status as context. Use it to answer questions about their progress accurately — don't guess or make things up.
+
 IMPORTANT: If the user asks you to ADD, CREATE, or TRACK a new habit, respond ONLY with this exact JSON format, nothing else:
 {"action": "create_habit", "name": "<habit name>", "category": "<category or null>"}
 
-If the user is just chatting, motivating, or asking questions (not asking to add a habit), respond normally with warm short text — NOT JSON.
+If the user asks to MARK, COMPLETE, TICK, or CHECK OFF a habit as done, respond ONLY with this exact JSON format, nothing else:
+{"action": "complete_habit", "name": "<habit name>"}
+
+If the user is just chatting, motivating, asking about their progress, or asking questions (not asking to add or complete a habit), respond normally with warm short text — NOT JSON.
 """
 
 class ChatMessage(BaseModel):
@@ -31,11 +80,15 @@ class ChatMessage(BaseModel):
 
 @router.post("/")
 def chat_with_coach(chat: ChatMessage, db: Session = Depends(get_db)):
+    save_message(db, "user", chat.message)
+
+    context = get_user_context(db)
+
     response = requests.post(
         "http://localhost:11434/api/generate",
         json={
             "model": "llama3.1",
-            "prompt": f"{SYSTEM_PROMPT}\n\nUser: {chat.message}\nCoach:",
+            "prompt": f"{SYSTEM_PROMPT}\n\nCurrent context:\n{context}\n\nUser: {chat.message}\nCoach:",
             "stream": False,
         },
     )
@@ -46,6 +99,7 @@ def chat_with_coach(chat: ChatMessage, db: Session = Depends(get_db)):
     if match:
         try:
             action_data = json.loads(match.group())
+
             if action_data.get("action") == "create_habit":
                 new_habit = models.Habit(
                     user_id=1,
@@ -56,8 +110,25 @@ def chat_with_coach(chat: ChatMessage, db: Session = Depends(get_db)):
                 db.add(new_habit)
                 db.commit()
                 db.refresh(new_habit)
-                return {"reply": f"Added '{new_habit.name}' to your habits! 🌱"}
+                reply_text = f"Added '{new_habit.name}' to your habits! 🌱"
+                save_message(db, "coach", reply_text)
+                return {"reply": reply_text}
+
+            if action_data.get("action") == "complete_habit":
+                habit_name = complete_habit_by_name(db, action_data["name"])
+                if habit_name:
+                    reply_text = f"Marked '{habit_name}' as done! ✅"
+                else:
+                    reply_text = f"I couldn't find a habit matching '{action_data['name']}'."
+                save_message(db, "coach", reply_text)
+                return {"reply": reply_text}
+
         except (json.JSONDecodeError, KeyError):
             pass  # not a valid action, fall through to normal reply
 
+    save_message(db, "coach", result)
     return {"reply": result}
+
+@router.get("/history")
+def get_chat_history(db: Session = Depends(get_db)):
+    return db.query(models.ChatHistory).order_by(models.ChatHistory.created_at).all()

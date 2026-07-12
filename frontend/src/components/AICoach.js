@@ -1,12 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function AICoach() {
-  const [messages, setMessages] = useState([
-    { sender: "coach", text: "Hi Saumya! 🌸 What would you like to work on today?" },
-  ]);
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("http://127.0.0.1:8000/ai-coach/history")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.length === 0) {
+          setMessages([{ sender: "coach", text: "Hi Saumya! 🌸 What would you like to work on today?" }]);
+        } else {
+          setMessages(data.map((m) => ({ sender: m.sender, text: m.message })));
+        }
+      })
+      .catch((err) => console.error("Error loading chat history:", err));
+  }, []);
 
   function sendMessage(e) {
     e.preventDefault();
@@ -26,6 +37,7 @@ export default function AICoach() {
       .then((data) => {
         setMessages((prev) => [...prev, { sender: "coach", text: data.reply }]);
         setLoading(false);
+        window.dispatchEvent(new Event("bloom:refresh"));
       })
       .catch((err) => {
         console.error(err);

@@ -15,6 +15,10 @@ export default function DashboardContent() {
     useEffect(() => {
         fetchHabits();
         fetchLogs();
+        window.addEventListener("bloom:refresh", () => {
+            fetchHabits();
+            fetchLogs();
+        });
     }, []);
 
     function fetchHabits() {
