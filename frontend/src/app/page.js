@@ -1,11 +1,19 @@
 import Sidebar from "@/components/Sidebar";
 import DashboardContent from "@/components/DashboardContent";
+import AICoach from "@/components/AICoach";
 
 export default function Home() {
   return (
     <div className="flex min-h-screen bg-[var(--background)]">
       <Sidebar />
-      <DashboardContent />
+      <div className="flex-1 grid grid-cols-3 gap-6 p-6">
+        <div className="col-span-2">
+          <DashboardContent />
+        </div>
+        <div>
+          <AICoach />
+        </div>
+      </div>
     </div>
   );
 }
