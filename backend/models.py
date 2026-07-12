@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, JSON
+from sqlalchemy import ForeignKey, Boolean, Date, Column, Integer, String, DateTime, JSON
 from sqlalchemy.sql import func
 from database import Base
 
@@ -13,3 +13,23 @@ class User(Base):
     joined_date = Column(DateTime(timezone=True), server_default=func.now())
     theme_name = Column(String, default="sunshine")
     preferences = Column(JSON, default={})
+
+
+class Habit(Base):
+    __tablename__ = "habits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    name = Column(String, nullable=False)
+    category = Column(String, nullable=True)
+    target_frequency = Column(String, default="daily")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class HabitLog(Base):
+    __tablename__ = "habit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    habit_id = Column(Integer, ForeignKey("habits.id"))
+    date = Column(Date, nullable=False)
+    completed = Column(Boolean, default=False)
