@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import habits
+from routers import habits, habit_logs
 
 app = FastAPI()
 
@@ -13,6 +13,8 @@ app.add_middleware(
 )
 
 app.include_router(habits.router)
+app.include_router(habit_logs.router)
+
 
 @app.get("/")
 def read_root():
