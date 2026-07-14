@@ -50,5 +50,18 @@ class JournalEntry(Base):
     user_id = Column(Integer, ForeignKey("users.id"))
     date = Column(Date, nullable=False)
     text = Column(Text, nullable=False)
-    mood = Column(String, nullable=True)  # e.g. "😊", "😔", "😐"
+    mood = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+
+class Goal(Base):
+    __tablename__ = "goals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    title = Column(String, nullable=False)
+    progress_percent = Column(Integer, default=0)
+    target_date = Column(Date, nullable=True)
+    status = Column(String, default="active")  # "active" or "achieved"
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_at = Column(DateTime(timezone=True), nullable=True)

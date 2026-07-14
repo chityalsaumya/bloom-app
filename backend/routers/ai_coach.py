@@ -28,13 +28,27 @@ def get_user_context(db):
     logs_today = db.query(models.HabitLog).filter(models.HabitLog.date == today).all()
     completed_ids = {log.habit_id for log in logs_today if log.completed}
 
-    if not habits:
-        return "Saumya has no habits set up yet."
+    lines = []
 
-    lines = ["Saumya's habits today:"]
-    for h in habits:
-        status = "✅ done" if h.id in completed_ids else "⏳ not done yet"
-        lines.append(f"- {h.name} ({h.category or 'general'}): {status}")
+    if habits:
+        lines.append("Saumya's habits today:")
+        for h in habits:
+            status = "✅ done" if h.id in completed_ids else "⏳ not done yet"
+            lines.append(f"- {h.name} ({h.category or 'general'}): {status}")
+    else:
+        lines.append("Saumya has no habits set up yet.")
+
+    recent_entries = db.query(models.JournalEntry)\
+        .filter(models.JournalEntry.user_id == 1, models.JournalEntry.deleted_at.is_(None))\
+        .order_by(models.JournalEntry.date.desc())\
+        .limit(3).all()
+
+    if recent_entries:
+        lines.append("\nSaumya's recent journal entries:")
+        for entry in recent_entries:
+            lines.append(f"- {entry.date}: {entry.text}")
+    else:
+        lines.append("\nSaumya hasn't written any journal entries yet.")
 
     return "\n".join(lines)
 

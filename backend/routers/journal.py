@@ -42,13 +42,16 @@ def create_entry(entry: JournalCreate, db: Session = Depends(get_db)):
 
 @router.get("/")
 def get_entries(db: Session = Depends(get_db)):
-    return db.query(models.JournalEntry).order_by(models.JournalEntry.date.desc()).all()
+    return db.query(models.JournalEntry)\
+        .filter(models.JournalEntry.deleted_at.is_(None))\
+        .order_by(models.JournalEntry.date.desc()).all()
 
 @router.delete("/{entry_id}")
 def delete_entry(entry_id: int, db: Session = Depends(get_db)):
+    from datetime import datetime
     entry = db.query(models.JournalEntry).filter(models.JournalEntry.id == entry_id).first()
     if not entry:
         return {"error": "Entry not found"}
-    db.delete(entry)
+    entry.deleted_at = datetime.utcnow()
     db.commit()
-    return {"message": "Entry deleted"}
+    return {"message": "Entry soft-deleted (recoverable)"}
