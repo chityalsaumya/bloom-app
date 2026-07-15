@@ -7,7 +7,7 @@ export default function AICoach() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:8000/ai-coach/history")
+    fetch("http://127.0.0.1:8003/ai-coach/history")
       .then((res) => res.json())
       .then((data) => {
         if (data.length === 0) {
@@ -28,7 +28,7 @@ export default function AICoach() {
     setInput("");
     setLoading(true);
 
-    fetch("http://127.0.0.1:8000/ai-coach/", {
+    fetch("http://127.0.0.1:8003/ai-coach/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: input }),

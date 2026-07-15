@@ -40,7 +40,7 @@ export default function Journal() {
   }, [showMorePicker]);
 
   function fetchEntries() {
-    fetch("http://127.0.0.1:8000/journal/")
+    fetch("http://127.0.0.1:8003/journal/")
       .then((res) => res.json())
       .then(setEntries)
       .catch((err) => console.error(err));
@@ -83,7 +83,7 @@ export default function Journal() {
     e.preventDefault();
     if (!text.trim()) return;
 
-    fetch("http://127.0.0.1:8000/journal/", {
+    fetch("http://127.0.0.1:8003/journal/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ date: today, text, mood }),
@@ -98,7 +98,7 @@ export default function Journal() {
   }
 
   function deleteEntry(id) {
-    fetch(`http://127.0.0.1:8000/journal/${id}`, { method: "DELETE" }).then(fetchEntries);
+    fetch(`http://127.0.0.1:8003/journal/${id}`, { method: "DELETE" }).then(fetchEntries);
   }
 
   return (

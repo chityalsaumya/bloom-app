@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import habits, habit_logs, ai_coach, journal, goals
+from routers import habits, habit_logs, ai_coach, journal, goals, tasks, projects, learning
 
 app = FastAPI()
 
@@ -17,6 +17,9 @@ app.include_router(habit_logs.router)
 app.include_router(ai_coach.router)
 app.include_router(journal.router)
 app.include_router(goals.router)
+app.include_router(tasks.router)
+app.include_router(projects.router)
+app.include_router(learning.router)
 
 
 @app.get("/")

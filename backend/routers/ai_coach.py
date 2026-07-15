@@ -50,6 +50,47 @@ def get_user_context(db):
     else:
         lines.append("\nSaumya hasn't written any journal entries yet.")
 
+    goals = db.query(models.Goal)\
+        .filter(models.Goal.user_id == 1, models.Goal.deleted_at.is_(None), models.Goal.status == "active")\
+        .all()
+
+    if goals:
+        lines.append("\nSaumya's active goals:")
+        for g in goals:
+            lines.append(f"- {g.title}: {g.progress_percent}% complete")
+    else:
+        lines.append("\nSaumya has no active goals right now.")
+
+    from datetime import date as date_type
+
+    tasks_today = db.query(models.Task)\
+        .filter(models.Task.user_id == 1, models.Task.deleted_at.is_(None),
+                models.Task.completed == False, models.Task.due_date == date_type.today())\
+        .all()
+
+    if tasks_today:
+        lines.append("\nSaumya's tasks due today:")
+        for t in tasks_today:
+            lines.append(f"- {t.title}")
+    else:
+        lines.append("\nSaumya has no tasks due today.")
+        
+    projects = db.query(models.Project)\
+        .filter(models.Project.user_id == 1, models.Project.deleted_at.is_(None))\
+        .all()
+
+    if projects:
+        lines.append("\nSaumya's projects:")
+        for p in projects:
+            lines.append(f"- {p.name} ({p.status}): {p.progress_percent}% done")
+
+    current_course = db.query(models.Course)\
+        .filter(models.Course.user_id == 1, models.Course.deleted_at.is_(None), models.Course.is_current == True)\
+        .first()
+
+    if current_course:
+        lines.append(f"\nSaumya is currently learning: {current_course.name} ({current_course.progress_percent}% done)")
+
     return "\n".join(lines)
 
 

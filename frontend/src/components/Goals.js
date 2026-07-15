@@ -15,7 +15,7 @@ export default function Goals() {
   }, []);
 
   function fetchGoals() {
-    fetch("http://127.0.0.1:8000/goals/")
+    fetch("http://127.0.0.1:8003/goals/")
       .then((res) => res.json())
       .then(setGoals)
       .catch((err) => console.error(err));
@@ -25,7 +25,7 @@ export default function Goals() {
     e.preventDefault();
     if (!title.trim()) return;
 
-    fetch("http://127.0.0.1:8000/goals/", {
+    fetch("http://127.0.0.1:8003/goals/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -47,7 +47,7 @@ export default function Goals() {
     const clamped = Math.max(0, Math.min(100, newProgress));
     const newStatus = clamped >= 100 ? "achieved" : "active";
 
-    fetch(`http://127.0.0.1:8000/goals/${goal.id}`, {
+    fetch(`http://127.0.0.1:8003/goals/${goal.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ progress_percent: clamped, status: newStatus }),
@@ -60,7 +60,7 @@ export default function Goals() {
   }
 
   function deleteGoal(id) {
-    fetch(`http://127.0.0.1:8000/goals/${id}`, { method: "DELETE" }).then(fetchGoals);
+    fetch(`http://127.0.0.1:8003/goals/${id}`, { method: "DELETE" }).then(fetchGoals);
   }
 
   const filteredGoals = goals.filter((g) =>

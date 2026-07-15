@@ -22,13 +22,13 @@ export default function DashboardContent() {
     }, []);
 
     function fetchHabits() {
-        fetch("http://127.0.0.1:8000/habits/")
+        fetch("http://127.0.0.1:8003/habits/")
             .then((res) => res.json())
             .then(setHabits);
     }
 
     function fetchLogs() {
-        fetch("http://127.0.0.1:8000/habit-logs/")
+        fetch("http://127.0.0.1:8003/habit-logs/")
             .then((res) => res.json())
             .then(setLogs);
     }
@@ -39,7 +39,7 @@ export default function DashboardContent() {
 
     function toggleHabit(habitId) {
         const completed = !isCompletedToday(habitId);
-        fetch("http://127.0.0.1:8000/habit-logs/", {
+        fetch("http://127.0.0.1:8003/habit-logs/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ habit_id: habitId, date: today, completed }),
@@ -49,7 +49,7 @@ export default function DashboardContent() {
     function createHabit(e) {
         e.preventDefault();
         if (!newHabitName.trim()) return;
-        fetch("http://127.0.0.1:8000/habits/", {
+        fetch("http://127.0.0.1:8003/habits/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ user_id: 1, name: newHabitName, category: newHabitCategory || null, target_frequency: "daily" }),
@@ -67,7 +67,7 @@ export default function DashboardContent() {
     }
 
     function saveEdit(habitId) {
-        fetch(`http://127.0.0.1:8000/habits/${habitId}`, {
+        fetch(`http://127.0.0.1:8003/habits/${habitId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name: editName, category: editCategory }),
@@ -78,7 +78,7 @@ export default function DashboardContent() {
     }
 
     function deleteHabit(habitId) {
-        fetch(`http://127.0.0.1:8000/habits/${habitId}`, { method: "DELETE" }).then(() => fetchHabits());
+        fetch(`http://127.0.0.1:8003/habits/${habitId}`, { method: "DELETE" }).then(() => fetchHabits());
     }
 
     return (
