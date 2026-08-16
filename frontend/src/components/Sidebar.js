@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, CheckSquare, BookOpen, FolderKanban, PenLine, Target, ListTodo, Bot, Calendar, BarChart3, GitBranch, Share2, Settings } from "lucide-react";
+import { LayoutDashboard, CheckSquare, BookOpen, FolderKanban, PenLine, Target, ListTodo, Bot, Calendar, BarChart3, GitBranch, Share2, Settings, Wallet } from "lucide-react";
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", href: "/" },
@@ -12,11 +12,16 @@ const navItems = [
   { icon: Target, label: "Goals", href: "/goals" },
   { icon: ListTodo, label: "Tasks", href: "/tasks" },
   { icon: Bot, label: "AI Coach", href: "/ai-coach" },
+  { icon: BarChart3, label: "Analytics", href: "/analytics" },
+  { icon: Wallet, label: "Accounts", href: "/accounts" },
+  { icon: Wallet, label: "Expenses", href: "/expenses" },
   { icon: Calendar, label: "Calendar", href: "/calendar" },
   { icon: BarChart3, label: "Progress", href: "/progress" },
   { icon: GitBranch, label: "GitHub", href: "/github" },
   { icon: Share2, label: "LinkedIn", href: "/linkedin" },
   { icon: Settings, label: "Settings", href: "/settings" },
+
+
 ];
 
 export default function Sidebar() {

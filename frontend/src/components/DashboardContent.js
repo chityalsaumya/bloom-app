@@ -9,15 +9,23 @@ export default function DashboardContent() {
     const [editingId, setEditingId] = useState(null);
     const [editName, setEditName] = useState("");
     const [editCategory, setEditCategory] = useState("");
+    const [durations, setDurations] = useState({}); // { habitId: minutes }
+
+    const [topStreak, setTopStreak] = useState(0);
+    const [weeklyHours, setWeeklyHours] = useState(0);
+    const [tasksDone, setTasksDone] = useState(0);
+    const [tasksTotal, setTasksTotal] = useState(0);
 
     const today = new Date().toISOString().split("T")[0];
 
     useEffect(() => {
         fetchHabits();
         fetchLogs();
+        fetchStats();
         window.addEventListener("bloom:refresh", () => {
             fetchHabits();
             fetchLogs();
+            fetchStats();
         });
     }, []);
 
@@ -33,17 +41,41 @@ export default function DashboardContent() {
             .then(setLogs);
     }
 
+    function fetchStats() {
+        fetch("http://127.0.0.1:8003/analytics/streaks")
+            .then((res) => res.json())
+            .then((data) => setTopStreak(data.length > 0 ? data[0].current_streak : 0));
+
+        fetch("http://127.0.0.1:8003/analytics/weekly-hours")
+            .then((res) => res.json())
+            .then((data) => setWeeklyHours(data.reduce((sum, d) => sum + d.hours, 0)));
+
+        fetch("http://127.0.0.1:8003/analytics/overview")
+            .then((res) => res.json())
+            .then((data) => {
+                setTasksDone(data.tasks_done);
+                setTasksTotal(data.tasks_done + data.tasks_pending);
+            });
+    }
+
     function isCompletedToday(habitId) {
         return logs.some((log) => log.habit_id === habitId && log.date === today && log.completed);
     }
 
+    const completedTodayCount = habits.filter((h) => isCompletedToday(h.id)).length;
+    const weeklyProgressPercent = habits.length > 0 ? Math.round((completedTodayCount / habits.length) * 100) : 0;
+
     function toggleHabit(habitId) {
         const completed = !isCompletedToday(habitId);
+        const duration = durations[habitId] ? parseInt(durations[habitId]) : null;
         fetch("http://127.0.0.1:8003/habit-logs/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ habit_id: habitId, date: today, completed }),
-        }).then(() => fetchLogs());
+            body: JSON.stringify({ habit_id: habitId, date: today, completed, duration_minutes: duration }),
+        }).then(() => {
+            fetchLogs();
+            fetchStats();
+        });
     }
 
     function createHabit(e) {
@@ -93,10 +125,10 @@ export default function DashboardContent() {
             </div>
 
             <div className="grid grid-cols-4 gap-4">
-                <StatCard label="🔥 Streak" value="7 days" />
-                <StatCard label="📈 Weekly Progress" value="85%" />
-                <StatCard label="⏰ Focus Hours" value="28h" />
-                <StatCard label="✅ Tasks Done" value="24/30" />
+                <StatCard label="🔥 Streak" value={`${topStreak} day${topStreak === 1 ? "" : "s"}`} />
+                <StatCard label="📈 Today's Progress" value={`${weeklyProgressPercent}%`} />
+                <StatCard label="⏰ Focus Hours (7d)" value={`${weeklyHours.toFixed(1)}h`} />
+                <StatCard label="✅ Tasks Done" value={`${tasksDone}/${tasksTotal}`} />
             </div>
 
             <div className="bg-[var(--card)] rounded-3xl p-6 shadow-sm border border-[var(--border)]">
@@ -166,6 +198,14 @@ export default function DashboardContent() {
                                                 checked={isCompletedToday(habit.id)}
                                                 onChange={() => toggleHabit(habit.id)}
                                                 className="w-4 h-4 rounded-full accent-[var(--primary)]"
+                                            />
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                placeholder="min"
+                                                value={durations[habit.id] || ""}
+                                                onChange={(e) => setDurations({ ...durations, [habit.id]: e.target.value })}
+                                                className="w-14 rounded-full border border-[var(--border)] px-2 py-1 text-xs bg-[var(--card)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
                                             />
                                             <span className={isCompletedToday(habit.id) ? "line-through text-[var(--muted-foreground)]" : ""}>
                                                 {habit.name}

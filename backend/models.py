@@ -33,6 +33,7 @@ class HabitLog(Base):
     habit_id = Column(Integer, ForeignKey("habits.id"))
     date = Column(Date, nullable=False)
     completed = Column(Boolean, default=False)
+    duration_minutes = Column(Integer, nullable=True)  # NEW: minutes logged, for Analytics hours-by-category
 
 class ChatHistory(Base):
     __tablename__ = "chat_history"
@@ -101,5 +102,34 @@ class Course(Base):
     level = Column(String, default="Beginner")  # Beginner, Intermediate, Advanced
     progress_percent = Column(Integer, default=0)
     is_current = Column(Boolean, default=False)  # shown in "Continue Learning"
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+
+class Account(Base):
+    __tablename__ = "accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    name = Column(String, nullable=False)          # e.g. "HDFC Savings", "Cash"
+    type = Column(String, nullable=True)            # bank/cash/card/wallet, free text
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class Expense(Base):
+    __tablename__ = "expenses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    amount = Column(Integer, nullable=False)         # store in paise/cents to avoid float issues; /100 in UI
+    category = Column(String, nullable=False)        # user-defined, free text, editable
+    name = Column(String, nullable=False)             # payee/description
+    type = Column(String, default="expense")          # expense | lent | borrowed | income
+    account_id = Column(Integer, ForeignKey("accounts.id"), nullable=True)
+    txn_date = Column(Date, nullable=False)
+    return_by = Column(Date, nullable=True)            # only for lent/borrowed
+    returned = Column(Boolean, default=False)
+    returned_date = Column(Date, nullable=True)
+    notes = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     deleted_at = Column(DateTime(timezone=True), nullable=True)

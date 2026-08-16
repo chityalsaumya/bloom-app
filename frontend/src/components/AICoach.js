@@ -13,7 +13,7 @@ export default function AICoach() {
         if (data.length === 0) {
           setMessages([{ sender: "coach", text: "Hi Saumya! 🌸 What would you like to work on today?" }]);
         } else {
-          setMessages(data.map((m) => ({ sender: m.sender, text: m.message })));
+          setMessages(data.map((m) => ({ sender: m.sender, text: m.message, time: m.created_at })));
         }
       })
       .catch((err) => console.error("Error loading chat history:", err));

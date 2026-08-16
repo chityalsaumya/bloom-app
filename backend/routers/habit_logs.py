@@ -18,6 +18,7 @@ class HabitLogCreate(BaseModel):
     habit_id: int
     date: date
     completed: bool = True
+    duration_minutes: int | None = None
 
 @router.post("/")
 def create_habit_log(log: HabitLogCreate, db: Session = Depends(get_db)):
@@ -28,6 +29,7 @@ def create_habit_log(log: HabitLogCreate, db: Session = Depends(get_db)):
 
     if existing:
         existing.completed = log.completed
+        existing.duration_minutes = log.duration_minutes
         db.commit()
         db.refresh(existing)
         return existing
